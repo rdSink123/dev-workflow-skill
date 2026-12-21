@@ -25,10 +25,8 @@ Supports two **mutually exclusive** execution modes via externalized config:
 
 ## Installation (Standard Skills CLI)
 
-Replace `<owner>` with the GitHub username hosting this repository:
-
 ```bash
-npx skills add <owner>/dev-workflow-skill
+npx skills add rdSink123/dev-workflow-skill
 ```
 
 ### Checking & Updating
