@@ -1,0 +1,19 @@
+# Example configuration for the dev-workflow skill.
+#
+# Do NOT edit a copy inside the skill directory — updates via
+# `npx skills update` or `git pull` will overwrite files there.
+# Instead, copy this file to one of the external locations below:
+#   - Global personal config: ~/.agents/dev-workflow.yaml
+#   - Project-level override: <repo-root>/.agents/dev-workflow.yaml
+#
+# Resolution priority (highest to lowest):
+#   1. Explicit prompt instruction (e.g., "use icm mode" / "use chat mode")
+#   2. Project config: <repo-root>/.agents/dev-workflow.yaml
+#   3. Global config:  ~/.agents/dev-workflow.yaml
+#   4. Built-in default: "chat"
+
+# Mutually exclusive execution mode for T2 tasks: "chat" (default) | "icm"
+mode: chat
+
+# Used only when mode is "icm": root directory for ICM artifacts inside the project
+icm_root: ".icm"
