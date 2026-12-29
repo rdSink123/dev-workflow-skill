@@ -8,20 +8,29 @@ Supports two **mutually exclusive** execution modes via externalized config:
 
 ## Task Tier Gating
 
-| Tier | Criteria | Behavior |
+| Tier | Scope | Behavior |
 | :--- | :--- | :--- |
-| **T0** | Pure read-only Q&A (zero side effects) | Skip skill completely, answer directly. |
-| **T1** | Mechanical / zero-decision edit (typos, whitespace, minor comment wording, verbatim literal replacement; single-file, low-risk) | Edit directly without plan, flowchart, or confirmation; briefly report change. |
-| **T2** | Any behavioral change (even 1 line), multi-file edits, config/API/dependency/schema changes, external side effects, or unspecified business details | Run full 4-stage workflow in the active mode (`chat` or `icm`). |
+| **T0** | Pure read-only Q&A | Skip workflow; answer directly. |
+| **T1** | Mechanical, zero-decision edit | Edit directly and verify syntax/formatting. |
+| **T2** | Focused, local change | Streamlined 4-stage workflow inline in `chat`. |
+| **T3** | Full or complex task | Full 4-stage workflow in `chat` or `icm`. |
 
-**Fail-Safe**: Never downgrade based on line count alone. When unsure between T1 and T2, always escalate to T2.
+See [`SKILL.md`](./skills/dev-workflow/SKILL.md) Section 1 for objective classification, Fail-Safe, and Mid-Flight Escalation rules.
 
 ## The 4-Stage Workflow
 
-1. **Confirm Before Execution** — Design plan, Mermaid flowchart, planned `Implicit Decisions` table, and open questions on real business boundaries. Hard gate waiting for user confirmation.
-2. **Coding & Commenting Standards** — Comments explaining *why* and invariants; business templates, defaults, formats, and thresholds extracted as named constants.
-3. **Test & Post-Test Code Review** — Verify tests pass, review changed code across 5 dimensions (correctness, error handling, security, readability/constants, scope discipline), auto-fix issues, and re-verify.
-4. **Delivery & Implicit Decisions Ledger** — Report verification results and final `Implicit Decisions` table (`Detail | Rule & Example | Location`), or explicitly state `None`.
+Protected by **5 Hard Invariants** defined in [`SKILL.md`](./skills/dev-workflow/SKILL.md):
+
+1. **Confirm** — Design plan, Mermaid diagram(s), planned `Implicit Decisions` baseline, and open questions before editing.
+2. **Implement** — Intent-focused comments, named constants, and the Post-Approval Decision Gate.
+3. **Test & Review** — Deterministic checks, extended caller/contract review, `Severity × Evidence` filtering, and bounded auto-fix.
+4. **Deliver** — Verification results, blind-spot/risk notes, final `Implicit Decisions` table, and optional opt-in persistence.
+
+## Authoritative References
+
+- [`skills/dev-workflow/SKILL.md`](./skills/dev-workflow/SKILL.md) — Hard Invariants, T0–T3 gating, external config/rule hierarchy (`<repo-slug>`), and Stages 1, 2, and 4.
+- [`skills/dev-workflow/references/review-rules.md`](./skills/dev-workflow/references/review-rules.md) — Stage 3 review mechanics, `Severity × Evidence` matrix, and Stage 4 rule persistence protocol.
+- [`skills/dev-workflow/references/mode-icm.md`](./skills/dev-workflow/references/mode-icm.md) — ICM directory layout, Git hygiene, stage contracts, status machine, and task-root ledger schema.
 
 ## Installation (Standard Skills CLI)
 
@@ -45,7 +54,7 @@ Add this thin trigger rule to your AI tool's global rules file so the skill runs
 ```markdown
 # Global Rules
 
-For any coding, implementation, refactoring, or file-modification task (skip for pure read-only Q&A), first read and strictly follow the `dev-workflow` skill (`~/.agents/skills/dev-workflow/SKILL.md`). For any non-mechanical change (T2), never edit files or execute mutating actions before presenting the design plan and flowchart and getting user confirmation.
+For any coding, implementation, refactoring, or file-modification task (skip for pure read-only Q&A), first activate and strictly follow the `dev-workflow` skill. For any non-mechanical change (T2/T3), never edit project/source files or execute mutating actions before presenting the design plan and flowchart and getting user confirmation.
 ```
 
 Common global rule file locations:
@@ -68,21 +77,48 @@ icm_root: ".icm"  # Used only when mode is "icm"
 
 **Resolution priority**: `Explicit prompt instruction > Project config > Global config > chat`
 
-> **Tip**: Even with `mode: icm`, T0 and T1 tasks remain lightweight and never create ICM directories.
+> **Tip**: Even with `mode: icm` configured, T0, T1, and T2 tasks never create `.icm/` directories from passive config (only T3 tasks with `mode: icm`, or an explicit prompt override such as `"use icm mode"`, activate ICM). T3 tasks under `mode: chat` also never create `.icm/` directories.
+
+Optional persistent review rules and project decisions live under `~/.agents/` (with optional `<repo-root>/.agents/` overrides, never overwritten by skill updates). See [`SKILL.md`](./skills/dev-workflow/SKILL.md) Section 2 for path hierarchy and merge priority, and [`review-rules.md`](./skills/dev-workflow/references/review-rules.md) Section 6 for the opt-in persistence protocol.
 
 ## Repository Structure
 
 ```text
 dev-workflow-skill/
+├── .github/workflows/
+│   └── ci.yml
+├── package.json
 ├── README.md
 ├── CHANGELOG.md
 ├── LICENSE
+├── tests/
+│   ├── validate-skill.mjs
+│   └── scripts.test.mjs
 └── skills/
     └── dev-workflow/
         ├── SKILL.md
         ├── config.example.yaml
+        ├── assets/icm/
+        │   └── *.tmpl
+        ├── scripts/
+        │   ├── lib/
+        │   │   ├── constants.mjs
+        │   │   └── config.mjs
+        │   ├── resolve-context.mjs
+        │   └── icm.mjs
         └── references/
-            └── mode-icm.md
+            ├── mode-icm.md
+            └── review-rules.md
+```
+
+## Local Validation
+
+Zero external dependencies (requires Node.js `>= 18`):
+
+```bash
+npm test            # Run static validation + script unit tests
+npm run validate    # Check frontmatter, line budgets, links, YAML, enums, and version sync
+npm run test:scripts
 ```
 
 ## License

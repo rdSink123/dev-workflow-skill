@@ -1,0 +1,14 @@
+{
+  "name": "dev-workflow-skill",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Disciplined 4-stage AI coding workflow skill with T0-T3 gating, implicit-decision disclosure, and ICM mode.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "validate": "node tests/validate-skill.mjs",
+    "test:scripts": "node --test tests/scripts.test.mjs",
+    "test": "node tests/validate-skill.mjs && node --test tests/scripts.test.mjs"
+  }
+}

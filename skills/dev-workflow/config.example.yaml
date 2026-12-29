@@ -12,8 +12,15 @@
 #   3. Global config:  ~/.agents/dev-workflow.yaml
 #   4. Built-in default: "chat"
 
-# Mutually exclusive execution mode for T2 tasks: "chat" (default) | "icm"
+# If a config file is missing, unreadable, or blocked by sandbox permissions,
+# silently skip that layer and fall through to the next priority.
+
+# Mutually exclusive execution mode for T3 tasks: "chat" (default) | "icm"
+# T0-T2 never create ICM directories from config; T3 under "chat" also stays inline without .icm/.
 mode: chat
 
-# Used only when mode is "icm": root directory for ICM artifacts inside the project
+# Used only when mode is "icm": root directory for ICM artifacts inside the project.
+# Must be a relative path strictly inside <repo-root> (invalid values warn and fall back to ".icm").
+# Tip: keep this directory excluded via .git/info/exclude (or .gitignore) so ICM
+# artifacts are never committed or mixed into Stage 3 review diffs.
 icm_root: ".icm"
